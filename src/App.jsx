@@ -4,8 +4,39 @@ import './App.css'
 const STEAM_APP_ID = 1778820 // TEKKEN 8
 const STEAM_ENDPOINT = `https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${STEAM_APP_ID}&format=json`
 // Steam's API sends no CORS headers, so the request is relayed through a CORS proxy.
-const PROXIED_URL = `https://api.allorigins.win/raw?url=${encodeURIComponent(STEAM_ENDPOINT)}`
+const PROXIES = [
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+]
+const FETCH_TIMEOUT_MS = 10 * 1000
 const REFRESH_MS = 60 * 60 * 1000 // 1 hour
+
+async function fetchWithTimeout(url, timeoutMs){
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function fetchPlayerCount(){
+  let lastError = null
+  for (const buildProxyUrl of PROXIES){
+    try {
+      const res = await fetchWithTimeout(buildProxyUrl(STEAM_ENDPOINT), FETCH_TIMEOUT_MS)
+      if(!res.ok) throw new Error(`bad response (${res.status})`)
+      const data = await res.json()
+      const players = data?.response?.player_count
+      if (typeof players !== 'number') throw new Error('Missing player_count')
+      return players
+    } catch (err) {
+      lastError = err
+    }
+  }
+  throw lastError ?? new Error('All proxies failed')
+}
 
 function formatCount(n) {
   return new Intl.NumberFormat('pt-BR').format(n)
