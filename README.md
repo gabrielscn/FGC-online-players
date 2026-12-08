@@ -119,11 +119,3 @@ The application will be available at the local URL shown in your terminal (by de
 | `npm run build` | Builds the production bundle in `dist/` |
 | `npm run preview` | Previews the production build locally |
 | `npm run lint` | Runs static code analysis with Oxlint |
-
----
-
-## 👨‍💻 Author
-
-Developed by **Gabriel Soares**
-
-- GitHub: [@gabrielscn](https://github.com/gabrielscn)

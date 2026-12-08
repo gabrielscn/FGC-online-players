@@ -119,11 +119,3 @@ A aplicação ficará disponível no endereço local exibido no terminal (por pa
 | `npm run build` | Gera o bundle otimizado de produção em `dist/` |
 | `npm run preview` | Visualiza localmente o build de produção |
 | `npm run lint` | Executa a análise estática de código com Oxlint |
-
----
-
-## 👨‍💻 Autor
-
-Desenvolvido por **Gabriel Soares**
-
-- GitHub: [@gabrielscn](https://github.com/gabrielscn)
